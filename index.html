@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SheShield</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #fff0f3, #f0f4ff);
+  min-height: 100vh;
+  padding: 15px;
+}
+
+.header {
+  text-align: center;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.header h1 {
+  font-size: 36px;
+  color: #e8446a;
+}
+
+.header p {
+  color: #888;
+  font-size: 14px;
+}
+
+.lang-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.lang-btn {
+  padding: 8px 16px;
+  border: 2px solid #e8446a;
+  border-radius: 20px;
+  background: white;
+  color: #e8446a;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.lang-btn.active {
+  background: #e8446a;
+  color: white;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 10px 30px;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 2px solid #e8446a;
+  background: white;
+  color: #e8446a;
+}
+
+.tab-btn.active {
+  background: #e8446a;
+  color: white;
+}
+
+.tab-safety {
+  border-color: #4a6fe8;
+  color: #4a6fe8;
+}
+
+.tab-safety.active {
+  background: #4a6fe8;
+  color: white;
+}
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.legal-box {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 580px;
+  margin: 0 auto;
+  box-shadow: 0 4px 20px rgba(232,68,106,0.15);
+}
+
+.legal-box h2 { color: #e8446a; margin-bottom: 5px; }
+.legal-box p { color: #999; font-size: 13px; margin-bottom: 12px; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.chip {
+  background: #fff0f3;
+  border: 1px solid #e8446a;
+  color: #e8446a;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#chatbox {
+  height: 300px;
+  overflow-y: auto;
+  border: 1px solid #ffd0da;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: #fffbfc;
+}
+
+.user-msg {
+  background: #e8446a;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.bot-msg {
+  background: #fff0f3;
+  color: #3d1a28;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin: 6px 0;
+  border-left: 4px solid #e8446a;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.input-row textarea {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: 2px solid #e8446a;
+  font-size: 14px;
+  resize: none;
+  font-family: Arial;
+}
+
+.mic-btn {
+  background: #4a6fe8;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.send-btn {
+  background: #e8446a;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.privacy {
+  text-align: center;
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+/* SAFETY */
+.safety-box {
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.sos-wrap {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.sos-btn {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8446a, #c73058);
+  border: none;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 0 15px rgba(232,68,106,0.2);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 15px rgba(232,68,106,0.2); }
+  50% { box-shadow: 0 0 0 25px rgba(232,68,106,0.05); }
+}
+
+.sos-hint {
+  color: #888;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  cursor: pointer;
+}
+
+.card:active { transform: scale(0.97); }
+.card .icon { font-size: 32px; margin-bottom: 8px; }
+.card h3 { font-size: 14px; color: #333; margin-bottom: 4px; }
+.card p { font-size: 12px; color: #888; }
+.card.blue { border-top: 4px solid #4a6fe8; }
+.card.green { border-top: 4px solid #2ecc71; }
+.card.orange { border-top: 4px solid #f39c12; }
+.card.purple { border-top: 4px solid #9b59b6; }
+
+.status-card {
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.status-card h3 { color: #333; margin-bottom: 8px; }
+#statusMsg { color: #4a6fe8; font-size: 14px; font-weight: bold; }
+
+/* MODAL */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.show { display: flex; }
+
+.modal-box {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  width: 88%;
+  max-width: 380px;
+  text-align: center;
+}
+
+.modal-box h2 { color: #e8446a; margin-bottom: 12px; }
+
+.modal-box input {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.modal-box .save-btn {
+  background: #e8446a;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  width: 100%;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.modal-box .cancel-btn {
+  background: #eee;
+  color: #333;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  width: 100%;
+  cursor: pointer;
+}
+
+/* FAKE CALL */
+.fake-call {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #1a1a2e;
+  z-index: 9999;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 60px 20px;
+  color: white;
+  text-align: center;
+}
+
+.fake-call.show { display: flex; }
+
+.avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4a6fe8, #9b59b6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  margin: 15px auto;
+  animation: ring 1s infinite;
+}
+
+@keyframes ring {
+  0%,100% { box-shadow: 0 0 0 0 rgba(74,111,232,0.5); }
+  50% { box-shadow: 0 0 0 18px rgba(74,111,232,0); }
+}
+
+.call-name { font-size: 28px; margin-bottom: 5px; }
+.call-status { color: #aaa; }
+
+.call-btns { display: flex; gap: 50px; }
+
+.call-btn {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.decline { background: #e8446a; }
+.accept { background: #2ecc71; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🛡️ SheShield</h1>
+  <p id="sub">Legal Help + Safety — For Every Woman</p>
+</div>
+
+<!-- LANGUAGES -->
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('en',this)">🇬🇧 English</button>
+  <button class="lang-btn" onclick="setLang('hi',this)">🇮🇳 हिंदी</button>
+  <button class="lang-btn" onclick="setLang('kn',this)">🏴 ಕನ್ನಡ</button>
+  <button class="lang-btn" onclick="setLang('te',this)">🏴 తెలుగు</button>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" id="legalTab" onclick="showTab('legal')">⚖️ Legal Help</button>
+  <button class="tab-btn tab-safety" id="safetyTab" onclick="showTab('safety')">🛡️ Safety</button>
+</div>
+
+<!-- LEGAL -->
+<div class="panel active" id="legalPanel">
+  <div class="legal-box">
+    <h2>⚖️ NyayaShe</h2>
+    <p id="legalSub">Tell your problem. Get your rights instantly.</p>
+    <div class="chips" id="chips"></div>
+    <div id="chatbox">
+      <div class="bot-msg" id="welcome"></div>
+    </div>
+    <div class="input-row">
+      <textarea id="userInput" rows="2" placeholder="Type your problem..."></textarea>
+      <button class="mic-btn" onclick="startVoice()">🎤</button>
+      <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+    <p class="privacy">🔒 Private & Anonymous</p>
+  </div>
+</div>
+
+<!-- SAFETY -->
+<div class="panel" id="safetyPanel">
+  <div class="safety-box">
+    <div class="sos-wrap">
+      <button class="sos-btn" onclick="triggerSOS()">🆘<br>SOS</button>
+      <p class="sos-hint" id="sosHint">Press to alert emergency contacts</p>
+    </div>
+    <div class="grid">
+      <div class="card blue" onclick="shareLocation()">
+        <div class="icon">📍</div>
+        <h3 id="c1">Share Location</h3>
+        <p id="c1s">Send live location</p>
+      </div>
+      <div class="card green" onclick="showFakeCall()">
+        <div class="icon">📞</div>
+        <h3 id="c2">Fake Call</h3>
+        <p id="c2s">Pretend someone calls</p>
+      </div>
+      <div class="card orange" onclick="openContact()">
+        <div class="icon">👥</div>
+        <h3 id="c3">Emergency Contact</h3>
+        <p id="c3s">Add trusted number</p>
+      </div>
+      <div class="card purple" onclick="callHelpline()">
+        <div class="icon">🚨</div>
+        <h3 id="c4">Helpline</h3>
+        <p id="c4s">Call 1091</p>
+      </div>
+    </div>
+    <div class="status-card">
+      <h3>📡 Status</h3>
+      <p id="statusMsg">Ready — Press SOS if danger</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="modal" id="contactModal">
+  <div class="modal-box">
+    <h2>👥 Emergency Contact</h2>
+    <input type="text" id="cName" placeholder="Name (e.g. Mom)">
+    <input type="tel" id="cPhone" placeholder="Phone Number">
+    <button class="save-btn" onclick="saveContact()">Save ✅</button>
+    <button class="cancel-btn" onclick="closeContact()">Cancel</button>
+  </div>
+</div>
+
+<!-- FAKE CALL -->
+<div class="fake-call" id="fakeCall">
+  <div>
+    <div class="avatar">👩</div>
+    <div class="call-name" id="callerName">Mom</div>
+    <div class="call-status">Incoming Call...</div>
+  </div>
+  <div class="call-btns">
+    <button class="call-btn decline" onclick="endCall()">📵</button>
+    <button class="call-btn accept" onclick="endCall()">📞</button>
+  </div>
+</div>
+
+<script>
+var lang = "en";
+var contact = {
+  name: localStorage.getItem("cName") || "Emergency Contact",
+  phone: localStorage.getItem("cPhone") || ""
+};
+
+var data = {
+  en: {
+    sub: "Legal Help + Safety — For Every Woman",
+    legalSub: "Tell your problem. Get rights instantly.",
+    welcome: "🙏 Hello! I am SheShield.\n\nTell me your problem simply. I will tell you:\n✅ Which law protects you\n✅ Your rights\n✅ Steps to take\n\nEverything is private.",
+    placeholder: "Type your problem...",
+    chips: ["🏢 Work Harassment","🏠 Domestic Violence","💼 Fired Unfairly","📱 Cyber Crime","⚠️ Dowry","💰 Equal Pay"],
+    chipText: ["My boss is harassing me","My husband is violent","I was fired without reason","Someone shared my photos","Dowry is being demanded","I get less pay than men"],
+    sosHint: "Press to alert emergency contacts",
+    c1:"Share Location",c1s:"Send live location",
+    c2:"Fake Call",c2s:"Pretend someone calls",
+    c3:"Emergency Contact",c3s:"Add trusted number",
+    c4:"Helpline",c4s:"Call 1091",
+    r: {
+      harass: "🛡️ LAW: POSH Act 2013\n\n📋 YOUR RIGHTS:\nYou have the right to a safe workplace.\n\n👣 STEPS:\n1. Write down everything with dates\n2. Complain to ICC committee\n3. Go to District Officer if ignored\n4. File police complaint\n\n📞 Helpline: 1091",
+      violent: "🛡️ LAW: Domestic Violence Act 2005\n\n📋 YOUR RIGHTS:\nYou have the right to live without fear.\n\n👣 STEPS:\n1. Call police immediately - 100\n2. Contact Protection Officer\n3. Get protection order from court\n4. You can stay in your home\n\n📞 Helpline: 1091",
+      fired: "🛡️ LAW: Industrial Disputes Act\n\n📋 YOUR RIGHTS:\nCannot be fired without proper reason.\n\n👣 STEPS:\n1. Ask for termination letter\n2. Collect salary slips\n3. Complain to Labour Commissioner\n4. Claim compensation\n\n📞 Helpline: 1800-4190-001",
+      dowry: "🛡️ LAW: Dowry Prohibition Act 1961\n\n📋 YOUR RIGHTS:\nDemanding dowry is a criminal offence.\n\n👣 STEPS:\n1. File FIR at police station\n2. Contact women protection officer\n3. Collect proof - messages, witnesses\n4. Get court protection order\n\n📞 Helpline: 1091",
+      photo: "🛡️ LAW: IT Act Section 66E\n\n📋 YOUR RIGHTS:\nSharing private photos is a serious crime.\n\n👣 STEPS:\n1. Take screenshots as proof\n2. Report on that platform\n3. File at cybercrime.gov.in\n4. Go to police station\n\n📞 Helpline: 1930",
+      pay: "🛡️ LAW: Equal Remuneration Act 1976\n\n📋 YOUR RIGHTS:\nSame pay as men for same work.\n\n👣 STEPS:\n1. Collect proof of pay difference\n2. Complain to HR in writing\n3. File at Labour Commissioner\n4. Approach court\n\n📞 Helpline: 1800-4190-001",
+      def: "🛡️ I understand you need help.\n\n📞 HELPLINES:\n• Women: 1091\n• Police: 100\n• Cyber: 1930\n• NCW: 011-26944880\n\nYou are not alone. Help is available 24/7."
+    }
+  },
+  hi: {
+    sub: "कानूनी मदद + सुरक्षा — हर महिला के लिए",
+    legalSub: "अपनी समस्या बताएं। तुरंत अधिकार जानें।",
+    welcome: "🙏 नमस्ते! मैं SheShield हूँ।\n\nसरल शब्दों में बताएं। मैं बताऊंगी:\n✅ कौन सा कानून बचाता है\n✅ आपके अधिकार\n✅ क्या कदम उठाएं\n\nसब गोपनीय है।",
+    placeholder: "अपनी समस्या लिखें...",
+    chips: ["🏢 कार्यस्थल उत्पीड़न","🏠 घरेलू हिंसा","💼 नौकरी गई","📱 साइबर अपराध","⚠️ दहेज","💰 समान वेतन"],
+    chipText: ["बॉस परेशान करता है","पति मारता है","नौकरी से निकाला","फोटो शेयर की","दहेज मांग रहे हैं","कम वेतन मिलता है"],
+    sosHint: "आपातकालीन संपर्क को अलर्ट करने के लिए दबाएं",
+    c1:"लोकेशन शेयर",c1s:"लाइव लोकेशन भेजें",
+    c2:"नकली कॉल",c2s:"कॉल आने का नाटक करें",
+    c3:"आपातकालीन संपर्क",c3s:"विश्वसनीय नंबर जोड़ें",
+    c4:"हेल्पलाइन",c4s:"1091 पर कॉल करें",
+    r: {
+      harass: "🛡️ कानून: POSH अधिनियम 2013\n\n📋 आपके अधिकार:\nसुरक्षित कार्यस्थल का अधिकार है।\n\n👣 क्या करें:\n1. तारीख के साथ सब लिखें\n2. ICC समिति में शिकायत करें\n3. जिला अधिकारी के पास जाएं\n4. पुलिस FIR दर्ज करें\n\n📞 हेल्पलाइन: 1091",
+      violent: "🛡️ कानून: घरेलू हिंसा अधिनियम 2005\n\n📋 आपके अधिकार:\nडर के बिना जीने का अधिकार है।\n\n👣 क्या करें:\n1. पुलिस को कॉल करें - 100\n2. सुरक्षा अधिकारी से मिलें\n3. कोर्ट से संरक्षण आदेश लें\n\n📞 हेल्पलाइन: 1091",
+      fired: "🛡️ कानून: औद्योगिक विवाद अधिनियम\n\n📋 आपके अधिकार:\nबिना कारण नहीं निकाल सकते।\n\n👣 क्या करें:\n1. बर्खास्तगी पत्र मांगें\n2. वेतन पर्चियां इकट्ठा करें\n3. श्रम आयुक्त में शिकायत करें\n\n📞 हेल्पलाइन: 1800-4190-001",
+      dowry: "🛡️ कानून: दहेज प्रतिषेध अधिनियम 1961\n\n📋 आपके अधिकार:\nदहेज मांगना अपराध है।\n\n👣 क्या करें:\n1. पुलिस में FIR दर्ज करें\n2. महिला सुरक्षा अधिकारी से मिलें\n3. कोर्ट से संरक्षण लें\n\n📞 हेल्पलाइन: 1091",
+      photo: "🛡️ कानून: IT अधिनियम धारा 66E\n\n📋 आपके अधिकार:\nनिजी फोटो शेयर करना अपराध है।\n\n👣 क्या करें:\n1. स्क्रीनशॉट लें\n2. उस प्लेटफॉर्म पर रिपोर्ट करें\n3. cybercrime.gov.in पर शिकायत\n\n📞 हेल्पलाइन: 1930",
+      pay: "🛡️ कानून: समान पारिश्रमिक अधिनियम 1976\n\n📋 आपके अधिकार:\nसमान काम के लिए समान वेतन।\n\n👣 क्या करें:\n1. वेतन अंतर का सबूत लें\n2. HR में शिकायत करें\n3. श्रम आयुक्त में जाएं\n\n📞 हेल्पलाइन: 1800-4190-001",
+      def: "🛡️ मैं समझती हूं।\n\n📞 हेल्पलाइन:\n• महिला: 1091\n• पुलिस: 100\n• साइबर: 1930\n\nआप अकेली नहीं हैं।"
+    }
+  },
+  kn: {
+    sub: "ಕಾನೂನು ಸಹಾಯ + ಸುರಕ್ಷತೆ — ಪ್ರತಿ ಮಹಿಳೆಗೆ",
+    legalSub: "ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ. ತಕ್ಷಣ ಹಕ್ಕು ತಿಳಿಯಿರಿ.",
+    welcome: "🙏 ನಮಸ್ಕಾರ! ನಾನು SheShield.\n\nಸರಳ ಮಾತಿನಲ್ಲಿ ಹೇಳಿ. ನಾನು ಹೇಳುತ್ತೇನೆ:\n✅ ಯಾವ ಕಾನೂನು ರಕ್ಷಿಸುತ್ತದೆ\n✅ ನಿಮ್ಮ ಹಕ್ಕುಗಳು\n✅ ಏನು ಮಾಡಬೇಕು\n\nಎಲ್ಲವೂ ಗೌಪ್ಯ.",
+    placeholder: "ನಿಮ್ಮ ಸಮಸ್ಯೆ ಬರೆಯಿರಿ...",
+    chips: ["🏢 ಕೆಲಸದಲ್ಲಿ ಕಿರುಕುಳ","🏠 ಗೃಹ ಹಿಂಸೆ","💼 ಕೆಲಸ ತೆಗೆದರು","📱 ಸೈಬರ್ ಅಪರಾಧ","⚠️ ವರದಕ್ಷಿಣೆ","💰 ಸಮಾನ ವೇತನ"],
+    chipText: ["ಬಾಸ್ ಕಿರುಕುಳ ನೀಡುತ್ತಿದ್ದಾರೆ","ಗಂಡ ಹೊಡೆಯುತ್ತಾರೆ","ಕೆಲಸದಿಂದ ತೆಗೆದರು","ಫೋಟೋ ಶೇರ್ ಮಾಡಿದ್ದಾರೆ","ವರದಕ್ಷಿಣೆ ಕೇಳುತ್ತಿದ್ದಾರೆ","ಕಡಿಮೆ ಸಂಬಳ ಕೊಡುತ್ತಿದ್ದಾರೆ"],
+    sosHint: "ತುರ್ತು ಸಂಪರ್ಕಕ್ಕೆ ಅಲರ್ಟ್ ಕಳುಹಿಸಲು ಒತ್ತಿರಿ",
+    c1:"ಸ್ಥಳ ಶೇರ್",c1s:"ಲೈವ್ ಸ್ಥಳ ಕಳುಹಿಸಿ",
+    c2:"ನಕಲಿ ಕರೆ",c2s:"ಕರೆ ಬರುತ್ತಿದೆ ಎಂದು ನಟಿಸಿ",
+    c3:"ತುರ್ತು ಸಂಪರ್ಕ",c3s:"ನಂಬಕಾರ್ಹ ನಂಬರ್ ಸೇರಿಸಿ",
+    c4:"ಹೆಲ್ಪ್‌ಲೈನ್",c4s:"1091 ಗೆ ಕರೆ ಮಾಡಿ",
+    r: {
+      harass: "🛡️ ಕಾನೂನು: POSH ಕಾಯ್ದೆ 2013\n\n📋 ನಿಮ್ಮ ಹಕ್ಕು:\nಸುರಕ್ಷಿತ ಕಾರ್ಯಸ್ಥಳ ಹಕ್ಕಿದೆ.\n\n👣 ಏನು ಮಾಡಬೇಕು:\n1. ದಿನಾಂಕದೊಂದಿಗೆ ಬರೆಯಿರಿ\n2. ICC ಗೆ ದೂರು ನೀಡಿ\n3. ಜಿಲ್ಲಾ ಅಧಿಕಾರಿಗೆ ಹೋಗಿ\n4. ಪೊಲೀಸ್ ದೂರು ನೀಡಿ\n\n📞 ಹೆಲ್ಪ್‌ಲೈನ್: 1091",
+      violent: "🛡️ ಕಾನೂನು: ಗೃಹ ಹಿಂಸೆ ಕಾಯ್ದೆ 2005\n\n📋 ನಿಮ್ಮ ಹಕ್ಕು:\nಭಯವಿಲ್ಲದೆ ಬದುಕುವ ಹಕ್ಕಿದೆ.\n\n👣 ಏನು ಮಾಡಬೇಕು:\n1. ಪೊಲೀಸ್‌ಗೆ ಕರೆ ಮಾಡಿ - 100\n2. ರಕ್ಷಣಾ ಅಧಿಕಾರಿ ಸಂಪರ್ಕಿಸಿ\n3. ನ್ಯಾಯಾಲಯ ಆದೇಶ ಪಡೆಯಿರಿ\n\n📞 ಹೆಲ್ಪ್‌ಲೈನ್: 1091",
+      fired: "🛡️ ಕಾನೂನು: ಕೈಗಾರಿಕಾ ವಿವಾದ ಕಾಯ್ದೆ\n\n📋 ನಿಮ್ಮ ಹಕ್ಕು:\nಕಾರಣವಿಲ್ಲದೆ ತೆಗೆಯಲಾಗದು.\n\n👣 ಏನು ಮಾಡಬೇಕು:\n1. ವಜಾ ಪತ್ರ ಕೇಳಿ\n2. ವೇತನ ಚೀಟಿ ಸಂಗ್ರಹಿಸಿ\n3. ಕಾರ್ಮಿಕ ಆಯುಕ್ತರಿಗೆ ದೂರು\n\n📞 ಹೆಲ್ಪ್‌ಲೈನ್: 1800-4190-001",
+      dowry: "🛡️ ಕಾನೂನು: ವರದಕ್ಷಿಣೆ ನಿಷೇಧ ಕಾಯ್ದೆ 1961\n\n📋 ನಿಮ್ಮ ಹಕ್ಕು:\nವರದಕ್ಷಿಣೆ ಕೇಳುವುದು ಅಪರಾಧ.\n\n👣 ಏನು ಮಾಡಬೇಕು:\n1. ಪೊಲೀಸ್ ಠಾಣೆಯಲ್ಲಿ FIR ನೀಡಿ\n2. ಮಹಿಳಾ ರಕ್ಷಣಾ ಅಧಿಕಾರಿ ಸಂಪರ್ಕಿಸಿ\n3. ಪುರಾವೆ ಸಂಗ್ರಹಿಸಿ\n\n📞 ಹೆಲ್ಪ್‌ಲೈನ್: 1091",
+      photo: "🛡️ ಕಾನೂನು: IT ಕಾಯ್ದೆ 66E\n\n📋 ನಿಮ್ಮ ಹಕ್ಕು:\nಫೋಟೋ ಶೇರ್ ಮಾಡುವುದು ಅಪರಾಧ.\n\n👣 ಏನು ಮಾಡಬೇಕು:\n1. ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ತೆಗೆಯಿರಿ\n2. ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ನಲ್ಲಿ ರಿಪೋರ್ಟ್ ಮಾಡಿ\n3. cybercrime.gov.in ನಲ್ಲಿ ದೂರು\n\n📞 ಹೆಲ್ಪ್‌ಲೈನ್: 1930",
+      pay: "🛡️ ಕಾನೂನು: ಸಮಾನ ಸಂಭಾವನೆ ಕಾಯ್ದೆ 1976\n\n📋 ನಿಮ್ಮ ಹಕ್ಕು:\nಸಮಾನ ಕೆಲಸಕ್ಕೆ ಸಮಾನ ವೇತನ.\n\n👣 ಏನು ಮಾಡಬೇಕು:\n1. ವೇತನ ತಾರತಮ್ಯದ ಪುರಾವೆ ತೆಗೆಯಿರಿ\n2. HR ಗೆ ದೂರು ನೀಡಿ\n3. ಕಾರ್ಮಿಕ ಆಯುಕ್ತರಿಗೆ ಹೋಗಿ\n\n📞 ಹೆಲ್ಪ್‌ಲೈನ್: 1800-4190-001",
+      def: "🛡️ ನಿಮಗೆ ಸಹಾಯ ಬೇಕು.\n\n📞 ಹೆಲ್ಪ್‌ಲೈನ್:\n• ಮಹಿಳೆ: 1091\n• ಪೊಲೀಸ್: 100\n• ಸೈಬರ್: 1930\n\nನೀವು ಒಬ್ಬರೇ ಅಲ್ಲ."
+    }
+  },
+  te: {
+    sub: "చట్టపరమైన సహాయం + భద్రత — ప్రతి మహిళకు",
+    legalSub: "మీ సమస్య చెప్పండి. వెంటనే హక్కులు తెలుసుకోండి.",
+    welcome: "🙏 నమస్కారం! నేను SheShield.\n\nసరళంగా చెప్పండి. నేను చెప్తాను:\n✅ ఏ చట్టం రక్షిస్తుంది\n✅ మీ హక్కులు\n✅ ఏమి చేయాలి\n\nఅన్నీ గోప్యంగా ఉంటాయి.",
+    placeholder: "మీ సమస్య రాయండి...",
+    chips: ["🏢 కార్యాలయ వేధింపు","🏠 గృహ హింస","💼 ఉద్యోగం పోయింది","📱 సైబర్ నేరం","⚠️ వరకట్నం","💰 సమాన వేతనం"],
+    chipText: ["బాస్ వేధిస్తున్నారు","భర్త కొడుతున్నారు","ఉద్యోగం తీసేశారు","ఫోటో షేర్ చేశారు","వరకట్నం అడుగుతున్నారు","తక్కువ జీతం ఇస్తున్నారు"],
+    sosHint: "అత్యవసర సంప్రదింపులకు అలర్ట్ పంపించడానికి నొక్కండి",
+    c1:"లొకేషన్ షేర్",c1s:"లైవ్ లొకేషన్ పంపండి",
+    c2:"నకిలీ కాల్",c2s:"ఎవరో కాల్ చేస్తున్నట్లు నటించండి",
+    c3:"అత్యవసర సంప్రదింపు",c3s:"నమ్మకమైన నంబర్ జోడించండి",
+    c4:"హెల్ప్‌లైన్",c4s:"1091 కి కాల్ చేయండి",
+    r: {
+      harass: "🛡️ చట్టం: POSH చట్టం 2013\n\n📋 మీ హక్కులు:\nసురక్షితమైన కార్యాలయ హక్కు ఉంది.\n\n👣 ఏమి చేయాలి:\n1. తేదీతో అన్నీ రాయండి\n2. ICC కమిటీకి ఫిర్యాదు చేయండి\n3. జిల్లా అధికారి వద్దకు వెళ్ళండి\n4. పోలీసు ఫిర్యాదు చేయండి\n\n📞 హెల్ప్‌లైన్: 1091",
+      violent: "🛡️ చట్టం: గృహ హింస చట్టం 2005\n\n📋 మీ హక్కులు:\nభయం లేకుండా జీవించే హక్కు ఉంది.\n\n👣 ఏమి చేయాలి:\n1. వెంటనే పోలీసులకు కాల్ - 100\n2. రక్షణ అధికారిని సంప్రదించండి\n3. న్యాయస్థానం నుండి రక్షణ తీసుకోండి\n\n📞 హెల్ప్‌లైన్: 1091",
+      fired: "🛡️ చట్టం: పారిశ్రామిక వివాదాల చట్టం\n\n📋 మీ హక్కులు:\nకారణం లేకుండా తీయలేరు.\n\n👣 ఏమి చేయాలి:\n1. తొలగింపు లేఖ అడగండి\n2. జీతం స్లిప్పులు సేకరించండి\n3. కార్మిక కమిషనర్‌కు ఫిర్యాదు చేయండి\n\n📞 హెల్ప్‌లైన్: 1800-4190-001",
+      dowry: "🛡️ చట్టం: వరకట్న నిషేధ చట్టం 1961\n\n📋 మీ హక్కులు:\nవరకట్నం అడగడం నేరం.\n\n👣 ఏమి చేయాలి:\n1. పోలీసు స్టేషన్‌లో FIR దాఖలు చేయండి\n2. మహిళా రక్షణ అధికారిని సంప్రదించండి\n3. సాక్ష్యాలు సేకరించండి\n\n📞 హెల్ప్‌లైన్: 1091",
+      photo: "🛡️ చట్టం: IT చట్టం సెక్షన్ 66E\n\n📋 మీ హక్కులు:\nప్రైవేట్ ఫోటోలు షేర్ చేయడం నేరం.\n\n👣 ఏమి చేయాలి:\n1. స్క్రీన్‌షాట్లు తీయండి\n2. ప్లాట్‌ఫారమ్‌లో రిపోర్ట్ చేయండి\n3. cybercrime.gov.in లో ఫిర్యాదు\n\n📞 హెల్ప్‌లైన్: 1930",
+      pay: "🛡️ చట్టం: సమాన పారితోషిక చట్టం 1976\n\n📋 మీ హక్కులు:\nపురుషులతో సమాన జీతం పొందే హక్కు.\n\n👣 ఏమి చేయాలి:\n1. జీతం తేడాకు సాక్ష్యం తీయండి\n2. HR కు ఫిర్యాదు చేయండి\n3. కార్మిక కమిషనర్‌కు వెళ్ళండి\n\n📞 హెల్ప్‌లైన్: 1800-4190-001",
+      def: "🛡️ మీకు సహాయం కావాలి.\n\n📞 హెల్ప్‌లైన్:\n• మహిళ: 1091\n• పోలీసు: 100\n• సైబర్: 1930\n\nమీరు ఒంటరిగా లేరు."
+    }
+  }
+};
+
+function setLang(l, btn) {
+  lang = l;
+  document.querySelectorAll(".lang-btn").forEach(function(b){ b.classList.remove("active"); });
+  btn.classList.add("active");
+  var d = data[l];
+  document.getElementById("sub").textContent = d.sub;
+  document.getElementById("legalSub").textContent = d.legalSub;
+  document.getElementById("welcome").textContent = d.welcome;
+  document.getElementById("userInput").placeholder = d.placeholder;
+  document.getElementById("sosHint").textContent = d.sosHint;
+  document.getElementById("c1").textContent = d.c1;
+  document.getElementById("c1s").textContent = d.c1s;
+  document.getElementById("c2").textContent = d.c2;
+  document.getElementById("c2s").textContent = d.c2s;
+  document.getElementById("c3").textContent = d.c3;
+  document.getElementById("c3s").textContent = d.c3s;
+  document.getElementById("c4").textContent = d.c4;
+  document.getElementById("c4s").textContent = d.c4s;
+  var chips = document.getElementById("chips");
+  chips.innerHTML = "";
+  d.chips.forEach(function(c, i){
+    var btn = document.createElement("button");
+    btn.className = "chip";
+    btn.textContent = c;
+    btn.onclick = function(){ document.getElementById("userInput").value = d.chipText[i]; };
+    chips.appendChild(btn);
+  });
+}
+
+function showTab(tab) {
+  document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("active"); });
+  document.getElementById("legalTab").classList.remove("active");
+  document.getElementById("safetyTab").classList.remove("active");
+  if(tab === "legal"){
+    document.getElementById("legalPanel").classList.add("active");
+    document.getElementById("legalTab").classList.add("active");
+  } else {
+    document.getElementById("safetyPanel").classList.add("active");
+    document.getElementById("safetyTab").classList.add("active");
+  }
+}
+
+function getReply(text) {
+  var r = data[lang].r;
+  text = text.toLowerCase();
+  if(text.includes("harass")||text.includes("boss")||text.includes("बॉस")||text.includes("ಬಾಸ್")||text.includes("బాస్")||text.includes("office")||text.includes("कार्यस्थल")||text.includes("ಕಿರುಕುಳ")||text.includes("వేధింపు")) return r.harass;
+  if(text.includes("husband")||text.includes("violent")||text.includes("beat")||text.includes("पति")||text.includes("ಗಂಡ")||text.includes("భర్త")||text.includes("हिंसा")||text.includes("హింస")) return r.violent;
+  if(text.includes("fired")||text.includes("job")||text.includes("नौकरी")||text.includes("ಕೆಲಸ")||text.includes("ఉద్యోగం")) return r.fired;
+  if(text.includes("dowry")||text.includes("दहेज")||text.includes("ವರದಕ್ಷಿಣೆ")||text.includes("వరకట్నం")) return r.dowry;
+  if(text.includes("photo")||text.includes("cyber")||text.includes("फोटो")||text.includes("ಫೋಟೋ")||text.includes("ఫోటో")) return r.photo;
+  if(text.includes("pay")||text.includes("salary")||text.includes("वेतन")||text.includes("ವೇತನ")||text.includes("జీతం")) return r.pay;
+  return r.def;
+}
+
+function sendMessage() {
+  var input = document.getElementById("userInput");
+  var chatbox = document.getElementById("chatbox");
+  var text = input.value.trim();
+  if(!text) return;
+  chatbox.innerHTML += '<div class="user-msg">🙋 ' + text + '</div>';
+  input.value = "";
+  chatbox.innerHTML += '<div class="bot-msg" id="loading">⏳ ...</div>';
+  chatbox.scrollTop = chatbox.scrollHeight;
+  setTimeout(function(){
+    var el = document.getElementById("loading");
+    if(el) el.remove();
+    chatbox.innerHTML += '<div class="bot-msg">⚖️ SheShield:\n\n' + getReply(text) + '</div>';
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }, 1000);
+}
+
+function startVoice() {
+  if(!window.webkitSpeechRecognition){ alert("Use Chrome browser for voice!"); return; }
+  var r = new webkitSpeechRecognition();
+  var lmap = {en:"en-IN",hi:"hi-IN",kn:"kn-IN",te:"te-IN"};
+  r.lang = lmap[lang];
+  r.start();
+  r.onresult = function(e){ document.getElementById("userInput").value = e.results[0][0].transcript; };
+}
+
+function triggerSOS() {
+  showTab("safety");
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var link = "https://maps.google.com/?q="+pos.coords.latitude+","+pos.coords.longitude;
+      document.getElementById("statusMsg").innerHTML = '🚨 SOS! 📍 <a href="'+link+'" target="_blank">Open Map</a>';
+      alert("🆘 SOS ALERT!\nLocation: "+link+"\nContact: "+contact.name);
+    }, function(){
+      document.getElementById("statusMsg").textContent = "❌ Allow location access!";
+    });
+  }
+}
+
+function shareLocation() {
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var link = "https://maps.google.com/?q="+pos.coords.latitude+","+pos.coords.longitude;
+      document.getElementById("statusMsg").innerHTML = '📍 <a href="'+link+'" target="_blank">Your Location</a>';
+      alert("📍 Your Location:\n"+link);
+    });
+  }
+}
+
+function showFakeCall() {
+  document.getElementById("callerName").textContent = contact.name || "Mom";
+  document.getElementById("fakeCall").classList.add("show");
+}
+
+function endCall() {
+  document.getElementById("fakeCall").classList.remove("show");
+}
+
+function openContact() {
+  document.getElementById("cName").value = contact.name;
+  document.getElementById("cPhone").value = contact.phone;
+  document.getElementById("contactModal").classList.add("show");
+}
+
+function closeContact() {
+  document.getElementById("contactModal").classList.remove("show");
+}
+
+function saveContact() {
+  var n = document.getElementById("cName").value;
+  var p = document.getElementById("cPhone").value;
+  contact = {name:n, phone:p};
+  localStorage.setItem("cName", n);
+  localStorage.setItem("cPhone", p);
+  closeContact();
+  alert("✅ Saved! " + n);
+}
+
+function callHelpline() {
+  if(confirm("📞 Call Women Helpline 1091?")) window.location.href = "tel:1091";
+}
+
+window.onload = function(){ setLang("en", document.querySelector(".lang-btn")); };
+</script>
+</body>
+</html>
